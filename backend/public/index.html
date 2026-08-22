@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signal Room · Data Redundancy Removal System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="eyebrow">CodeAlpha · Cloud Computing Internship · Task 01</span>
+    <h1>Signal Room</h1>
+    <p class="subtitle">Data Redundancy Removal System — every record is validated against the whole database before it ever touches storage.</p>
+  </div>
+  <div class="topbar-right" id="live-strip">
+    <div class="live-metric">
+      <span class="live-value" id="metric-stored">0</span>
+      <span class="live-label">stored</span>
+    </div>
+    <div class="live-metric">
+      <span class="live-value" id="metric-rejected">0</span>
+      <span class="live-label">blocked</span>
+    </div>
+    <div class="live-metric">
+      <span class="live-value" id="metric-total">0</span>
+      <span class="live-label">attempts</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- LEFT: ingest form + pipeline signature element -->
+  <section class="panel ingest-panel">
+    <h2 class="panel-title">01 — Submit a record</h2>
+    <form id="entry-form" autocomplete="off">
+      <label>
+        <span>Name <em>required</em></span>
+        <input type="text" name="name" id="f-name" placeholder="e.g. Ariadne Costa" required />
+      </label>
+      <div class="field-row">
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" id="f-email" placeholder="name@domain.com" />
+        </label>
+        <label>
+          <span>Phone</span>
+          <input type="text" name="phone" id="f-phone" placeholder="+91 90000 00000" />
+        </label>
+      </div>
+      <label>
+        <span>Category</span>
+        <input type="text" name="category" id="f-category" placeholder="e.g. Customer, Sensor Log, Invoice" />
+      </label>
+      <label>
+        <span>Notes / description</span>
+        <textarea name="notes" id="f-notes" rows="3" placeholder="Free-text details used for content matching..."></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" id="submit-btn">Validate &amp; submit</button>
+        <button type="button" id="sample-btn" class="ghost-btn">Load sample</button>
+      </div>
+    </form>
+
+    <h2 class="panel-title spaced">02 — Ingest pipeline</h2>
+    <div class="pipeline" id="pipeline">
+      <div class="pipeline-track">
+        <div class="pipeline-fill" id="pipeline-fill"></div>
+        <div class="pipeline-dot" id="pipeline-dot"></div>
+      </div>
+      <div class="pipeline-nodes">
+        <div class="pnode" data-stage="normalize"><span class="pnode-index">01</span><span class="pnode-label">Normalize</span></div>
+        <div class="pnode" data-stage="match"><span class="pnode-index">02</span><span class="pnode-label">Match</span></div>
+        <div class="pnode" data-stage="classify"><span class="pnode-index">03</span><span class="pnode-label">Classify</span></div>
+        <div class="pnode" data-stage="decision"><span class="pnode-index">04</span><span class="pnode-label">Decision</span></div>
+      </div>
+    </div>
+
+    <div class="verdict-card" id="verdict-card">
+      <div class="verdict-empty" id="verdict-empty">Submit a record to see how it's classified.</div>
+      <div class="verdict-body hidden" id="verdict-body">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 120 120" class="gauge">
+            <circle cx="60" cy="60" r="52" class="gauge-track" />
+            <circle cx="60" cy="60" r="52" class="gauge-value" id="gauge-arc" />
+          </svg>
+          <div class="gauge-center">
+            <span id="gauge-pct">0%</span>
+            <span class="gauge-caption">similarity</span>
+          </div>
+        </div>
+        <div class="verdict-text">
+          <span class="verdict-badge" id="verdict-badge">UNIQUE</span>
+          <p id="verdict-reason">—</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: stored records + activity log -->
+  <section class="panel data-panel">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="records">Stored records</button>
+      <button class="tab-btn" data-tab="log">Validation log</button>
+      <div class="tabs-actions">
+        <span class="threshold-note" id="threshold-note"></span>
+        <button id="reset-btn" class="ghost-btn small danger">Reset DB</button>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-records">
+      <table class="data-table" id="records-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Category</th><th>Contact</th><th>Notes</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="records-body">
+          <tr><td colspan="7" class="empty-row">No records stored yet — the database is clean.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tab-panel hidden" id="tab-log">
+      <table class="data-table" id="log-table">
+        <thead>
+          <tr>
+            <th>Time</th><th>Name</th><th>Classification</th><th>Score</th><th>Action</th><th>Reason</th>
+          </tr>
+        </thead>
+        <tbody id="log-body">
+          <tr><td colspan="6" class="empty-row">No validation attempts yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Rule-based classifier — Levenshtein distance + token overlap, zero external ML dependencies. Swap <code>utils/db.js</code> for a real cloud database driver to go to production.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
