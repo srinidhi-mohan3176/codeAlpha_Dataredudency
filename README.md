@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Data Redundancy Removal System
 
 **CodeAlpha — Cloud Computing Internship — Task 1**
@@ -103,3 +104,6 @@ Firestore — and deploy `server.js` behind any Node hosting (AWS
 Elastic Beanstalk / EC2, Azure App Service, or Google Cloud Run). No
 other file needs to change, since `classify.js` only ever receives and
 returns plain JS objects.
+=======
+# codeAlpha_Dataredudency
+>>>>>>> 134225e03433c6de853d765d2177c1a2a67bf476
