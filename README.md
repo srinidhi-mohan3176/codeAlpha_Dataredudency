@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Data Redundancy Removal System
 
 **CodeAlpha — Cloud Computing Internship — Task 1**
